@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مخطط اليوم الذكي 🤖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p { color: #aaa; font-size: 1.1rem; }
+
+        .input-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .task-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #00d2ff;
+        }
+
+        input::placeholder { color: rgba(255,255,255,0.5); }
+
+        .task-input-group input[type="text"] { flex: 2; min-width: 200px; }
+        .task-input-group input[type="number"] { width: 100px; }
+        .task-input-group select { width: 150px; }
+
+        button {
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-add {
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            color: white;
+        }
+
+        .btn-add:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,210,255,0.4);
+        }
+
+        .btn-generate {
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            color: white;
+            width: 100%;
+            font-size: 1.2rem;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .btn-generate:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(245,87,108,0.4);
+        }
+
+        .btn-generate:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .tasks-list { margin-top: 20px; }
+
+        .task-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-right: 4px solid #00d2ff;
+        }
+
+        .task-info h4 { font-size: 1.1rem; margin-bottom: 5px; }
+        .task-info span { color: #aaa; font-size: 0.9rem; }
+
+        .delete-btn {
+            background: rgba(255,0,0,0.2);
+            color: #ff6b6b;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn:hover { background: rgba(255,0,0,0.4); }
+
+        .schedule-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 25px;
+            display: none;
+        }
+
+        .schedule-section.show { display: block; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .schedule-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border-right: 4px solid;
+            transition: 0.3s;
+        }
+
+        .schedule-item:hover { transform: translateX(5px); }
+        .schedule-item.high { border-color: #ff6b6b; }
+        .schedule-item.medium { border-color: #ffd93d; }
+        .schedule-item.low { border-color: #6bcb77; }
+
+        .time-slot {
+            min-width: 80px;
+            font-weight: bold;
+            color: #00d2ff;
+        }
+
+        .task-details h4 { margin-bottom: 5px; }
+        .task-details p { color: #aaa; font-size: 0.9rem; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #aaa;
+        }
+
+        .loading { text-align: center; padding: 30px; }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: #00d2ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .api-note {
+            background: rgba(255,193,7,0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 مخطط اليوم الذكي</h1>
+            <p>أدخل مهامك ودع الذكاء الاصطناعي يرتبها لك!</p>
+        </header>
+
+        <div class="input-section">
+            <div class="api-note">
+                ⚠️ ملاحظة: يستخدم التطبيق Google Gemini AI (مجاني)
+            </div>
+            
+            <h3 style="margin-bottom: 15px;">➕ أضف مهمة جديدة</h3>
+            
+            <div class="task-input-group">
+                <input type="text" id="taskName" placeholder="ما هي المهمة؟">
+                <input type="number" id="taskDuration" placeholder="المدة (د)" value="60" min="15" step="15">
+                <select id="taskPriority">
+                    <option value="high">🔥 أولوية عالية</option>
+                    <option value="medium" selected>⚡ أولوية متوسطة</option>
+                    <option value="low">💤 أولوية منخفضة</option>
+                </select>
+                <select id="preferredTime">
+                    <option value="any">أي وقت</option>
+                    <option value="morning">الصباح</option>
+                    <option value="afternoon">الظهر</option>
+                    <option value="evening">المساء</option>
+                </select>
+                <button class="btn-add" onclick="addTask()">إضافة</button>
+            </div>
+
+            <div class="tasks-list" id="tasksList">
+                <div class="empty-state">لم تقم بإضافة أي مهام بعد</div>
+            </div>
+
+            <button class="btn-generate" onclick="generateSchedule()" id="generateBtn">
+                🚀 اضغط لترتيب يومي الذكي
+            </button>
+        </div>
+
+        <div class="schedule-section" id="scheduleSection">
+            <h3 style="margin-bottom: 20px;">📅 جدول يومك الذكي</h3>
+            <div id="scheduleList"></div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+
+        function addTask() {
+            const name = document.getElementById('taskName').value.trim();
+            const duration = parseInt(document.getElementById('taskDuration').value);
+            const priority = document.getElementById('taskPriority').value;
+            const preferredTime = document.getElementById('preferredTime').value;
+
+            if (!name) { alert('الرجاء إدخال اسم المهمة!'); return; }
+
+            const task = { id: Date.now(), name, duration, priority, preferredTime };
+            tasks.push(task);
+            renderTasks();
+            
+            document.getElementById('taskName').value = '';
+            document.getElementById('taskDuration').value = '60';
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('tasksList');
+            if (tasks.length === 0) {
+                list.innerHTML = '<div class="empty-state">لم تقم بإضافة أي مهام بعد</div>';
+                return;
+            }
+
+            list.innerHTML = tasks.map(task => `
+                <div class="task-item">
+                    <div class="task-info">
+                        <h4>${task.name}</h4>
+                        <span>⏱️ ${task.duration} دقيقة</span> | 
+                        <span>${getPriorityText(task.priority)}</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        function getPriorityText(p) {
+            return p === 'high' ? '🔥 عالية' : p === 'medium' ? '⚡ متوسطة' : '💤 منخفضة';
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+        }
+
+        async function generateSchedule() {
+            if (tasks.length === 0) { alert('الرجاء إضافة مهام أولاً!'); return; }
+
+            const btn = document.getElementById('generateBtn');
+            const scheduleSection = document.getElementById('scheduleSection');
+            const scheduleList = document.getElementById('scheduleList');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span> جاري التفكير...';
+            scheduleSection.classList.add('show');
+            scheduleList.innerHTML = '<div class="loading"><div class="loading-spinner"></div><p>الذكاء الاصطناعي يرتب مهامك...</p></div>';
+
+            try {
+                const tasksData = tasks.map(t => 
+                    `- "${t.name}" (${t.duration} دقيقة, ${getPriorityText(t.priority)})`
+                ).join('\n');
+
+                const prompt = `
+رتب هذه المهام في جدول يوم كامل (8 صباحاً - 10 مساءً):
+${tasksData}
+
+قواعد:
+1. المهام عالية الأولوية في الصباح
+2. أضف فترات راحة (15 دقيقة) بين كل مهمة
+3. أرجع JSON فقط:
+[{"time": "08:00", "task": "المهمة", "duration": 60, "priority": "high", "reason": "سبب"}]`;
+
+                const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=YOUR_API_KEY', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+
+                const data = await response.json();
+                let schedule = [];
+
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    const jsonText = data.candidates[0].content.parts[0].text;
+                    const jsonMatch = jsonText.match(/\$[\s\S]*\$/);
+                    if (jsonMatch) schedule = JSON.parse(jsonMatch[0]);
+                }
+
+                if (schedule.length === 0) schedule = generateManualSchedule();
+                renderSchedule(schedule);
+
+            } catch (error) {
+                console.error('Error:', error);
+                renderSchedule(generateManualSchedule());
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '🚀 اضغط لترتيب يومي الذكي';
+        }
+
+        function generateManualSchedule() {
+            const sorted = [...tasks].sort((a, b) => {
+                const priorityOrder = { high: 0, medium: 1, low: 2 };
+                return priorityOrder[a.priority] - priorityOrder[b.priority];
+            });
+
+            let schedule = [];
+            let currentHour = 8;
+
+            sorted.forEach((task, index) => {
+                schedule.push({
+                    time: `${currentHour.toString().padStart(2, '0')}:00`,
+                    task: task.name,
+                    duration: task.duration,
+                    priority: task.priority,
+                    reason: task.priority === 'high' ? 'مهمة عالية الأولوية' : 'مهمة عادية'
+                });
+
+                currentHour += Math.ceil(task.duration / 60) + 1;
+                if ((index + 1) % 2 === 0 && index < sorted.length - 1) currentHour += 1;
+            });
+
+            return schedule;
+        }
+
+        function renderSchedule(schedule) {
+            const list = document.getElementById('scheduleList');
+            list.innerHTML = schedule.map(item => `
+                <div class="schedule-item ${item.priority || 'medium'}">
+                    <div class="time-slot">${item.time}</div>
+                    <div class="task-details">
+                        <h4>${item.task}</h4>
+                        <p>⏱️ ${item.duration} دقيقة | ${item.reason || ''}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
